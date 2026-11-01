@@ -1,4 +1,6 @@
-blender := "/Applications/Blender.app/Contents/MacOS/Blender"
+# Use Blender from PATH on Linux/Arch; override with BLENDER=/path/to/blender
+# when using an app-bundled install on macOS.
+blender := env_var_or_default("BLENDER", "blender")
 
 render: render-later
 

@@ -25,6 +25,10 @@ just render-later
 just view-serve
 ```
 
+The recipes use `blender` from `PATH`, which is the usual Arch install. For a
+macOS app-bundled Blender, override it with `BLENDER=/path/to/Blender just
+render-later`.
+
 Open `http://127.0.0.1:5800/` while `just view-serve` is running. The viewer
 starts on `lucy-later` and can toggle to `lucy-early`; each variant contains
 its own `server-rack.blend`, `server-rack.glb`, `server-rack.obj`, three PNG
