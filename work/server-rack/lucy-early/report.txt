@@ -1,6 +1,0 @@
-Server rack 25U first pass
-Coordinate contract: Blender Z-up, front -Y, origin at rack footprint centre
-Viewer mapping: (x, y, z)_blender -> (x, z, -y)_model-viewer
-Rack: 25U, 19-inch EIA mounting width, 40-inch nominal mounting depth
-Equipment: U25 DL360 Gen9 1U; U23-U24 DL380 Gen9 2U; U1-U4 generic 4U
-Scene objects: 339; meshes: 299
