@@ -1,0 +1,8 @@
+{
+  "package": "@google/model-viewer",
+  "version": "4.0.0",
+  "source": "https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js",
+  "sha256": "774edda21e1be2a0934e460ca5943af1fe3f88da130a9f98bd6a9d611576cacf",
+  "license": "model-viewer-LICENSE",
+  "note": "Retain the bundle license comments and included third-party notices."
+}

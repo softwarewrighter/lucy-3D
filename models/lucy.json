@@ -1,0 +1,111 @@
+{
+  "status": "Mac checkpoint layouts recovered at 3b775a8; chassis generation details remain approximate",
+  "confirmed": {
+    "rack_units": 25,
+    "rack_brand": "StarTech",
+    "server_family": "HP/HPE ProLiant",
+    "generations": [
+      "Gen8",
+      "Gen9",
+      "Gen10",
+      "Gen10 Plus"
+    ]
+  },
+  "rack": {
+    "candidate_sku": "4POSTRACK25U",
+    "width_m": 0.6,
+    "height_m": 1.21535,
+    "mounting_depth_m": 0.98,
+    "depth_confirmed": false,
+    "sku_confirmed": false
+  },
+  "versions": {
+    "lucy-early": {
+      "source": "Mac checkpoint 3b775a8",
+      "servers": [
+        {
+          "model": "DL360 Gen9 approximation",
+          "u_start": 25,
+          "u_height": 1
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 23,
+          "u_height": 2
+        },
+        {
+          "model": "generic storage",
+          "u_start": 1,
+          "u_height": 4
+        }
+      ],
+      "reference_photos": []
+    },
+    "lucy-later": {
+      "source": "Mac checkpoint 3b775a8",
+      "servers": [
+        {
+          "model": "DL360 Gen9 approximation",
+          "u_start": 25,
+          "u_height": 1
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 5,
+          "u_height": 2
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 7,
+          "u_height": 2
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 9,
+          "u_height": 2
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 11,
+          "u_height": 2
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 13,
+          "u_height": 2
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 15,
+          "u_height": 2
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 17,
+          "u_height": 2
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 19,
+          "u_height": 2
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 21,
+          "u_height": 2
+        },
+        {
+          "model": "DL380 Gen9 approximation",
+          "u_start": 23,
+          "u_height": 2
+        },
+        {
+          "model": "generic storage",
+          "u_start": 1,
+          "u_height": 4
+        }
+      ],
+      "reference_photos": []
+    }
+  }
+}

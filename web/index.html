@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lucy 25U Server Rack</title>
-  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js"></script>
+  <link rel="icon" href="data:,"><title>Lucy 25U Server Rack</title>
+  <script type="module" src="vendor/model-viewer-4.0.0.min.js"></script>
   <style>
     :root { color-scheme: dark; }
     body { margin: 0; padding: 20px; background: #11151c; color: #e7edf5; font: 14px system-ui, sans-serif; }
     h1, p { max-width: 1100px; margin: 0 auto 10px; }
     p { color: #aeb9c8; }
-    .viewer { max-width: 1100px; height: 720px; margin: 18px auto 12px; background: radial-gradient(circle, #293342, #0e1116); border-radius: 12px; overflow: hidden; }
+    .viewer { max-width: 1100px; height: min(65vh, 720px); margin: 18px auto 12px; background: radial-gradient(circle, #293342, #0e1116); border-radius: 12px; overflow: hidden; }
     model-viewer { width: 100%; height: 100%; }
     .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 1100px; margin: 0 auto 8px; }
     button { border: 1px solid #46566c; border-radius: 6px; padding: 8px 12px; background: #202b3a; color: #ecf3ff; cursor: pointer; }
@@ -22,101 +22,50 @@
 </head>
 <body>
   <h1>Lucy 25U Open-Frame Server Rack</h1>
-  <p id="variant-caption">lucy-later: photo-based dense installation with mixed horizontal and vertical drive bays.</p>
+  <p id="variant-caption">Lucy later: 12 servers — top 1U, ten 2U, bottom 4U. Imported Mac checkpoint; chassis details still approximate.</p>
   <div class="viewer"><model-viewer id="mv" src="lucy-later/server-rack.glb" poster="lucy-later/overview.png" camera-controls auto-rotate shadow-intensity="1.2" exposure="1.05" environment-image="neutral"></model-viewer></div>
   <div class="controls">
-    <button id="early">Lucy early</button><button id="later" class="active">Lucy later</button>
+    <button id="empty">Empty detailed rack</button><button id="early">Lucy early · 3 servers</button><button id="later" class="active">Lucy later · 12 servers</button>
     <button data-view="35deg 72deg 2.4m" data-target="overview">Overview</button>
     <button data-view="0deg 82deg 2.0m" data-target="front">Front</button>
     <button data-view="25deg 58deg 1.65m" data-target="top">Top / depth</button>
   </div>
   <div class="controls">
-    <button id="camera-up">Camera up</button><button id="camera-down">Camera down</button>
+    <button id="camera-up">Elevation up</button><button id="camera-down">Elevation down</button><button id="pan-up">Pan up</button><button id="pan-down">Pan down</button>
     <button id="zoom-in">Zoom in</button><button id="zoom-out">Zoom out</button>
     <button id="rotate">Pause rotation</button><button id="reset">Reset</button>
   </div>
-  <p class="help"><code>W/S</code> zoom · <code>A/D</code> or ←/→ orbit · ↑/↓ camera up/down · <code>I/K</code> pan · <code>Space</code> pause/rotate · <code>R</code> reset</p>
+  <p class="help"><code>W/S</code> zoom · <code>A/D</code> or ←/→ orbit · ↑/↓ elevation · <code>I/K</code> pan · <code>Space</code> pause/rotate · <code>R</code> reset</p>
   <p class="help"><code>Blender (x,y,z) → model-viewer (x,z,−y)</code>; authored front is Blender −Y.</p>
+  <p class="help" id="status" role="status">Loading interactive model…</p>
+  <script src="viewer-controls.js"></script>
   <script>
-    const mv = document.querySelector('#mv');
-    const defaultOrbit = '35deg 72deg 2.4m';
-    // Targets are authored as Blender coordinates and converted only here.
-    const blenderToViewer = ([x, y, z]) => `${x}m ${z}m ${-y}m`;
-    const blenderVectorToViewer = ([x, y, z]) => ({ x, y: z, z: -y });
-    const targets = { overview: [0, 0, 0.66], front: [0, -0.16, 0.66], top: [0, 0, 0.82] };
-    let panTarget = blenderVectorToViewer(targets.overview);
-    let defaultTarget = blenderToViewer(targets.overview);
-    let rotating = true;
-
-    function setAutoRotate(on) {
-      rotating = on;
-      mv.autoRotate = on;
-      if (on) mv.setAttribute('auto-rotate', ''); else mv.removeAttribute('auto-rotate');
-      document.querySelector('#rotate').textContent = on ? 'Pause rotation' : 'Resume rotation';
-    }
-    function targetString(t) { return `${t.x}m ${t.y}m ${t.z}m`; }
-    function setView(orbit, target = targetString(panTarget), nextTarget = null) {
-      if (nextTarget) panTarget = { ...nextTarget };
-      setAutoRotate(false);
-      mv.cameraOrbit = orbit;
-      mv.cameraTarget = target;
-      if (mv.jumpCameraToGoal) mv.jumpCameraToGoal();
-    }
-    function orbit(deltaTheta, deltaPhi) {
-      const o = mv.getCameraOrbit();
-      const theta = o.theta + deltaTheta;
-      const phi = Math.max(0.2, Math.min(Math.PI - 0.2, o.phi + deltaPhi));
-      setView(`${theta}rad ${phi}rad ${o.radius}m`);
-    }
-    function panVertical(delta) {
-      panTarget = { ...panTarget, y: panTarget.y + delta };
-      mv.cameraTarget = targetString(panTarget);
-      setAutoRotate(false);
-      if (mv.jumpCameraToGoal) mv.jumpCameraToGoal();
-    }
-    function zoom(factor) {
-      const o = mv.getCameraOrbit();
-      setView(`${o.theta}rad ${o.phi}rad ${Math.max(0.7, Math.min(5, o.radius * factor))}m`);
-    }
-    function loadVariant(variant) {
-      const later = variant === 'lucy-later';
-      mv.src = `${variant}/server-rack.glb`;
-      mv.poster = `${variant}/overview.png`;
-      document.querySelector('#variant-caption').textContent = later
-        ? 'lucy-later: photo-based dense installation with mixed horizontal and vertical drive bays.'
-        : 'lucy-early: original sparse arrangement with the top 1U/2U servers and bottom 4U chassis.';
-      document.querySelector('#early').classList.toggle('active', !later);
-      document.querySelector('#later').classList.toggle('active', later);
-      setView(defaultOrbit, defaultTarget, blenderVectorToViewer(targets.overview));
-    }
-
-    document.querySelector('#early').onclick = () => loadVariant('lucy-early');
-    document.querySelector('#later').onclick = () => loadVariant('lucy-later');
-    document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
-      const nextTarget = blenderVectorToViewer(targets[b.dataset.target]);
-      setView(b.dataset.view, targetString(nextTarget), nextTarget);
-    });
-    document.querySelector('#camera-up').onclick = () => panVertical(0.10);
-    document.querySelector('#camera-down').onclick = () => panVertical(-0.10);
-    document.querySelector('#zoom-in').onclick = () => zoom(0.78);
-    document.querySelector('#zoom-out').onclick = () => zoom(1.28);
-    document.querySelector('#rotate').onclick = () => setAutoRotate(!rotating);
-    document.querySelector('#reset').onclick = () => { panTarget = blenderVectorToViewer(targets.overview); mv.cameraOrbit = defaultOrbit; mv.cameraTarget = targetString(panTarget); setAutoRotate(true); if (mv.jumpCameraToGoal) mv.jumpCameraToGoal(); };
-
-    window.addEventListener('keydown', (event) => {
-      if (['INPUT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) return;
-      const key = event.key.toLowerCase();
-      let handled = true;
-      if (key === 'w') zoom(0.82);
-      else if (key === 's') zoom(1.22);
-      else if (key === 'a' || event.key === 'ArrowLeft') orbit(-0.12, 0);
-      else if (key === 'd' || event.key === 'ArrowRight') orbit(0.12, 0);
-      else if (event.key === 'ArrowUp' || key === 'i') panVertical(0.08);
-      else if (event.key === 'ArrowDown' || key === 'k') panVertical(-0.08);
-      else if (event.code === 'Space') setAutoRotate(!rotating);
-      else if (key === 'r') document.querySelector('#reset').click();
-      else handled = false;
-      if (handled) event.preventDefault();
+    customElements.whenDefined('model-viewer').then(()=>{
+      const mv=document.getElementById('mv');
+      const target='0m 0.66m 0m', orbit='35deg 72deg 2.4m';
+      mv.cameraTarget=target; mv.cameraOrbit=orbit;
+      const controls=ModelControls.attach(mv,{orbit,target,rotateButton:document.getElementById('rotate')});
+      const binds={'camera-up':'up','camera-down':'down','pan-up':'pan-up','pan-down':'pan-down','zoom-in':'zoom-in','zoom-out':'zoom-out',rotate:'rotate',reset:'reset'};
+      for(const [id,action] of Object.entries(binds))document.getElementById(id).onclick=controls.actions[action];
+      const targets={overview:target,front:'0m 0.66m 0.16m',top:'0m 0.82m 0m'};
+      document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>controls.setView(b.dataset.view,targets[b.dataset.target]));
+      function load(variant){
+        const later=variant==='lucy-later', empty=variant==='rack-empty';
+        document.getElementById('status').textContent='Loading '+variant+'…';
+        mv.src=empty?'rack-empty/rack-study.glb':variant+'/server-rack.glb'; mv.poster=empty?'rack-empty/right.png':variant+'/overview.png';
+        document.getElementById('early').classList.toggle('active',!later&&!empty);
+        document.getElementById('empty').classList.toggle('active',empty);
+        document.getElementById('later').classList.toggle('active',later);
+        document.getElementById('variant-caption').textContent=empty ? 'Empty detailed rack — reference-led corner brackets, StarTech wordmark, bolts and actual through holes.' : later
+          ? 'Lucy later: 12 servers — top 1U, ten 2U, bottom 4U. Imported Mac checkpoint; chassis details still approximate.'
+          : 'Lucy early: 3 servers — top 1U and 2U, bottom 4U. Imported Mac checkpoint; chassis details still approximate.';
+        controls.setView(orbit,target);
+      }
+      document.getElementById('empty').onclick=()=>load('rack-empty');
+      document.getElementById('early').onclick=()=>load('lucy-early');
+      document.getElementById('later').onclick=()=>load('lucy-later');
+      mv.addEventListener('load',()=>document.getElementById('status').textContent='Ready — '+(mv.src.includes('rack-empty')?'Empty detailed rack':mv.src.includes('early')?'Lucy early · 3 servers':'Lucy later · 12 servers'));
+      mv.addEventListener('error',()=>document.getElementById('status').textContent='Interactive rendering failed. Check browser WebGL availability.');
     });
   </script>
 </body>

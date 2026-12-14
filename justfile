@@ -1,18 +1,36 @@
-# Use Blender from PATH on Linux/Arch; override with BLENDER=/path/to/blender
-# when using an app-bundled install on macOS.
-blender := env_var_or_default("BLENDER", "blender")
+# Blender executable and device can be set with BLENDER_BIN and BLENDER_DEVICE.
+set positional-arguments
+device := env_var_or_default("BLENDER_DEVICE", "CPU")
 
-render: render-later
+default:
+    @just --list
+
+render:
+    python3 scripts/render_lucy.py --device {{device}}
+
+render-gpu:
+    python3 scripts/render_lucy.py --device OPTIX
 
 render-early:
-    {{blender}} --factory-startup --gpu-backend metal -b --python work/server-rack/scene.py -- --variant lucy-early --out work/server-rack/lucy-early
+    python3 scripts/render_lucy.py --device {{device}} --variant lucy-early
 
 render-later:
-    {{blender}} --factory-startup --gpu-backend metal -b --python work/server-rack/scene.py -- --variant lucy-later --out work/server-rack/lucy-later
-    cp web/index.html work/server-rack/index.html
+    python3 scripts/render_lucy.py --device {{device}} --variant lucy-later
+
+render-empty:
+    python3 scripts/render_rack.py --device {{device}} --out work/detailed-rack
+
+viewer:
+    python3 scripts/prepare_lucy_viewer.py --out work/lucy-server-pass
 
 serve:
-    python3 -m http.server 5800 --bind 127.0.0.1 -d work/server-rack
+    python3 -m http.server 5830 --bind 127.0.0.1 --directory work/lucy-server-pass
 
-view-serve: render
-    python3 -m http.server 5800 --bind 127.0.0.1 -d work/server-rack
+view-serve: viewer serve
+
+check:
+    node tests/viewer-controls.cjs
+    python3 -m compileall -q scripts shared
+
+check-gpu:
+    python3 scripts/check_blender.py --source ../s5100-3D/references/trellis5100-reference.glb --device OPTIX

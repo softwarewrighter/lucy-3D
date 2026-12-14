@@ -1,0 +1,25 @@
+# Generated outputs: renders, .blend/.glb/.obj, Blender user dirs, logs and
+# staged sibling-repo changes. Rebuild with `just render`, `just render-empty`
+# or `just viewer`; `scripts/stage_integration.py` regenerates work/integration.
+work/
+
+# Python bytecode caches
+__pycache__/
+*.py[cod]
+
+# Blender autosave backups
+*.blend1
+*.blend2
+
+# Logs
+*.log
+
+# OS and editor cruft
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local tooling environments
+.venv/
+venv/
+node_modules/
